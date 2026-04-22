@@ -1,0 +1,118 @@
+{
+  "updated_at": "2026-04-20T10:45:34-07:00",
+  "fleet_calendar_focus_date": "2026-04-20",
+  "policy": {
+    "serial_pipeline": true
+  },
+  "queue_cursor_episode_id": "EP02",
+  "tasks_json": {
+    "relative_to_workspace": "orchestrator-agent/shared/tasks.json",
+    "updated_at": "2026-04-19T19:55:19-07:00",
+    "task_rows": 0
+  },
+  "active_topic_help": "Cards show **Sheet** columns (Script Status / Video Status / Status + approval gates) and **Fleet** rows from tasks.json when present. Pipeline stage + colored status come from the representative fleet task if any; otherwise they are inferred from CSV approval gates only.",
+  "pen_lane": [
+    {
+      "episode_id": "EP02",
+      "topic_short": "Will AI replace my job?",
+      "pipeline_stage": "thumb_ab",
+      "status": "pipeline_idle",
+      "assigned_agent": "",
+      "approval_id": "",
+      "planned_publish_date": null,
+      "csv_status": null,
+      "csv_script_status": "script stored in SocialMedia/Scripts/EP02_Will_AI_replace_my_job.txt; FINALIZED",
+      "csv_video_status": "Not Started",
+      "csv_gates": {
+        "Script_Approved_At": "2026-04-20T10:02:00-07:00",
+        "Video_Plan_Approved_At": "2026-04-20T10:08:00-07:00"
+      },
+      "fleet_tasks": [],
+      "fleet_task_count": 0,
+      "fleet_summary_source": "csv_gates_only",
+      "is_active_topic": true,
+      "script_relative_path": "SocialMedia/Scripts/EP02_Will_AI_replace_my_job.txt",
+      "script_approved": true,
+      "for_pen_lane": true
+    },
+    {
+      "episode_id": "EP03",
+      "topic_short": "What is Grok?",
+      "pipeline_stage": "script",
+      "status": "pipeline_idle",
+      "assigned_agent": "",
+      "approval_id": "",
+      "planned_publish_date": null,
+      "csv_status": null,
+      "csv_script_status": "To be Written",
+      "csv_video_status": "Not Started",
+      "csv_gates": {},
+      "fleet_tasks": [],
+      "fleet_task_count": 0,
+      "fleet_summary_source": "csv_gates_only",
+      "is_active_topic": false,
+      "script_relative_path": null,
+      "script_approved": false,
+      "for_pen_lane": true
+    },
+    {
+      "episode_id": "EP04",
+      "topic_short": "What is ChatGPT used for besides chat?",
+      "pipeline_stage": "script",
+      "status": "pipeline_idle",
+      "assigned_agent": "",
+      "approval_id": "",
+      "planned_publish_date": null,
+      "csv_status": null,
+      "csv_script_status": "To be Written",
+      "csv_video_status": "Not Started",
+      "csv_gates": {},
+      "fleet_tasks": [],
+      "fleet_task_count": 0,
+      "fleet_summary_source": "csv_gates_only",
+      "is_active_topic": false,
+      "script_relative_path": null,
+      "script_approved": false,
+      "for_pen_lane": true
+    }
+  ],
+  "episodes": [
+    {
+      "episode_id": "EP02",
+      "topic_short": "Will AI replace my job?",
+      "pipeline_stage": "thumb_ab",
+      "status": "pipeline_idle",
+      "assigned_agent": "",
+      "approval_id": "",
+      "planned_publish_date": null,
+      "csv_status": null,
+      "csv_script_status": "script stored in SocialMedia/Scripts/EP02_Will_AI_replace_my_job.txt; FINALIZED",
+      "csv_video_status": "Not Started",
+      "csv_gates": {
+        "Script_Approved_At": "2026-04-20T10:02:00-07:00",
+        "Video_Plan_Approved_At": "2026-04-20T10:08:00-07:00"
+      },
+      "fleet_tasks": [],
+      "fleet_task_count": 0,
+      "fleet_summary_source": "csv_gates_only",
+      "is_active_topic": true,
+      "script_relative_path": "SocialMedia/Scripts/EP02_Will_AI_replace_my_job.txt",
+      "script_approved": true,
+      "for_pen_lane": false
+    }
+  ],
+  "recent_completed": [],
+  "stats": {
+    "episodes_in_sheet": 120,
+    "active_in_queue": 120,
+    "terminal_or_done": 0
+  },
+  "diagnostics": {
+    "csv_relative": "SocialMedia/SocialMediaTracker.csv",
+    "csv_present": true,
+    "rows_read": 120,
+    "chain_length": 120,
+    "hint": null
+  },
+  "api_hint": "Read-only board. Edit SocialMediaTracker.csv manually, then run sync + build (or open via serve_mission_control.py to load fresh JSON)."
+}

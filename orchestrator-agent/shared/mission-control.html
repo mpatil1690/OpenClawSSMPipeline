@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fleet mission control</title>
+  <style>
+    :root {
+      --bg: #0a0e14;
+      --panel: #121922;
+      --border: #1e2a3a;
+      --text: #e6edf3;
+      --muted: #7d8a99;
+      --accent: #3fb8d9;
+      --warn: #e3b341;
+      --bad: #f47068;
+      --ok: #6ad86a;
+      --desk-orca: #5c6bc0;
+      --desk-pen: #26a69a;
+      --desk-roll: #ef6c00;
+      --desk-frame: #ab47bc;
+      --desk-pub: #78909c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+      background: radial-gradient(1200px 600px at 10% 0%, #132032 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      background: rgba(10, 14, 20, 0.85);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .meta { font-size: 0.8rem; color: var(--muted); max-width: 52rem; line-height: 1.45; }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: var(--panel);
+      border: 1px solid var(--border);
+    }
+    main { padding: 1.25rem 1.5rem 2rem; max-width: 1400px; margin: 0 auto; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+    .desk {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+    }
+    .desk-h {
+      padding: 0.65rem 0.85rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .desk-body { padding: 0.65rem 0.85rem 0.85rem; flex: 1; }
+    .card {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.65rem;
+      margin-bottom: 0.5rem;
+    }
+    .card:last-child { margin-bottom: 0; }
+    .ep { font-weight: 700; font-size: 0.95rem; color: var(--text); }
+    .topic { font-size: 0.75rem; color: var(--muted); margin-top: 0.2rem; line-height: 1.35; }
+    .row { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.45rem; align-items: center; }
+    .pill {
+      font-size: 0.65rem;
+      padding: 0.15rem 0.4rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .pill.stage { border-color: #2a4a6a; color: var(--accent); }
+    .pill.status-queued { color: var(--muted); }
+    .pill.status-in_progress { color: var(--warn); }
+    .pill.status-needs_approval { color: var(--warn); border-color: #6a542a; }
+    .pill.status-pipeline_idle { color: #8ab4d9; border-color: #2a4a5a; }
+    .pill.status-succeeded { color: var(--ok); border-color: #2a5a2a; }
+    .pill.status-failed, .pill.status-blocked { color: var(--bad); border-color: #6a2a2a; }
+    .pill.active-topic { border-color: #3fb8d9; color: #3fb8d9; font-weight: 700; }
+    .empty {
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-style: italic;
+      padding: 0.5rem 0;
+    }
+    .err {
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: 8px;
+      border: 1px dashed var(--warn);
+      background: rgba(227, 179, 65, 0.08);
+      color: var(--warn);
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+    .okbanner {
+      margin-bottom: 1rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid #2a5a3a;
+      background: rgba(106, 216, 106, 0.08);
+      color: var(--ok);
+      font-size: 0.78rem;
+    }
+    code { font-size: 0.8em; background: #0d1117; padding: 0.1em 0.35em; border-radius: 4px; }
+    .stats-bar {
+      margin-bottom: 1rem;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(63, 184, 217, 0.06);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: var(--text);
+    }
+    .stats-bar strong { color: var(--accent); }
+    .diag-info {
+      margin-bottom: 1rem;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      border: 1px dashed #2a4a6a;
+      background: rgba(63, 184, 217, 0.06);
+      color: var(--accent);
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+    .recent-wrap {
+      margin-bottom: 1.25rem;
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.2);
+    }
+    .recent-h {
+      margin: 0 0 0.65rem 0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .recent-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 0.65rem;
+    }
+    .truth {
+      margin-top: 0.45rem;
+      padding: 0.45rem 0.55rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.18);
+      font-size: 0.68rem;
+      line-height: 1.4;
+    }
+    .truth-h {
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.2rem;
+    }
+    .truth-body { color: var(--text); }
+    .task-line {
+      font-family: ui-monospace, monospace;
+      font-size: 0.64rem;
+      color: var(--text);
+      margin-top: 0.12rem;
+    }
+    .muted { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <script type="application/json" id="embedded-fleet-data">{"updated_at":"2026-04-20T10:45:34-07:00","fleet_calendar_focus_date":"2026-04-20","policy":{"serial_pipeline":true},"queue_cursor_episode_id":"EP02","tasks_json":{"relative_to_workspace":"orchestrator-agent/shared/tasks.json","updated_at":"2026-04-19T19:55:19-07:00","task_rows":0},"active_topic_help":"Cards show **Sheet** columns (Script Status / Video Status / Status + approval gates) and **Fleet** rows from tasks.json when present. Pipeline stage + colored status come from the representative fleet task if any; otherwise they are inferred from CSV approval gates only.","pen_lane":[{"episode_id":"EP02","topic_short":"Will AI replace my job?","pipeline_stage":"thumb_ab","status":"pipeline_idle","assigned_agent":"","approval_id":"","planned_publish_date":null,"csv_status":null,"csv_script_status":"script stored in SocialMedia/Scripts/EP02_Will_AI_replace_my_job.txt; FINALIZED","csv_video_status":"Not Started","csv_gates":{"Script_Approved_At":"2026-04-20T10:02:00-07:00","Video_Plan_Approved_At":"2026-04-20T10:08:00-07:00"},"fleet_tasks":[],"fleet_task_count":0,"fleet_summary_source":"csv_gates_only","is_active_topic":true,"script_relative_path":"SocialMedia/Scripts/EP02_Will_AI_replace_my_job.txt","script_approved":true,"for_pen_lane":true},{"episode_id":"EP03","topic_short":"What is Grok?","pipeline_stage":"script","status":"pipeline_idle","assigned_agent":"","approval_id":"","planned_publish_date":null,"csv_status":null,"csv_script_status":"To be Written","csv_video_status":"Not Started","csv_gates":{},"fleet_tasks":[],"fleet_task_count":0,"fleet_summary_source":"csv_gates_only","is_active_topic":false,"script_relative_path":null,"script_approved":false,"for_pen_lane":true},{"episode_id":"EP04","topic_short":"What is ChatGPT used for besides chat?","pipeline_stage":"script","status":"pipeline_idle","assigned_agent":"","approval_id":"","planned_publish_date":null,"csv_status":null,"csv_script_status":"To be Written","csv_video_status":"Not Started","csv_gates":{},"fleet_tasks":[],"fleet_task_count":0,"fleet_summary_source":"csv_gates_only","is_active_topic":false,"script_relative_path":null,"script_approved":false,"for_pen_lane":true}],"episodes":[{"episode_id":"EP02","topic_short":"Will AI replace my job?","pipeline_stage":"thumb_ab","status":"pipeline_idle","assigned_agent":"","approval_id":"","planned_publish_date":null,"csv_status":null,"csv_script_status":"script stored in SocialMedia/Scripts/EP02_Will_AI_replace_my_job.txt; FINALIZED","csv_video_status":"Not Started","csv_gates":{"Script_Approved_At":"2026-04-20T10:02:00-07:00","Video_Plan_Approved_At":"2026-04-20T10:08:00-07:00"},"fleet_tasks":[],"fleet_task_count":0,"fleet_summary_source":"csv_gates_only","is_active_topic":true,"script_relative_path":"SocialMedia/Scripts/EP02_Will_AI_replace_my_job.txt","script_approved":true,"for_pen_lane":false}],"recent_completed":[],"stats":{"episodes_in_sheet":120,"active_in_queue":120,"terminal_or_done":0},"diagnostics":{"csv_relative":"SocialMedia/SocialMediaTracker.csv","csv_present":true,"rows_read":120,"chain_length":120,"hint":null},"api_hint":"Read-only board. Edit SocialMediaTracker.csv manually, then run sync + build (or open via serve_mission_control.py to load fresh JSON)."}</script>
+  <header>
+    <div>
+      <h1>Mission control</h1>
+      <div class="meta" id="subtitle">OpenClaw fleet · episodic pipeline</div>
+      <div class="meta" id="help" style="margin-top:0.5rem" hidden></div>
+    </div>
+    <div class="meta" id="clock"></div>
+  </header>
+  <main>
+    <div id="stats-summary" class="stats-bar" hidden></div>
+    <div id="diag" class="diag-info" hidden></div>
+    <div id="loadmode" class="okbanner" hidden></div>
+    <div id="error" class="err" hidden></div>
+    <section id="recent-section" class="recent-wrap" hidden aria-label="Recently finished">
+      <h2 class="recent-h">Recently finished (from sheet, newest at top)</h2>
+      <div id="recent-cards" class="recent-cards"></div>
+    </section>
+    <div class="grid" id="desks"></div>
+  </main>
+  <script>
+    const DESKS = [
+      { id: "pen", label: "Script desk (Pen) — next topics", color: "var(--desk-pen)", penOnly: true },
+      { id: "orca", label: "Orca desk (gates / routing)", color: "var(--desk-orca)" },
+      { id: "roll", label: "Production desk (Roll)", color: "var(--desk-roll)" },
+      { id: "frame", label: "Thumbnail desk (Frame)", color: "var(--desk-frame)" },
+      { id: "pub", label: "Publish desk", color: "var(--desk-pub)" },
+    ];
+
+    /** Prefix for API/data URLs: "" = same origin (e.g. http://127.0.0.1:8765); full origin when opened as file:// */
+    function apiOrigin() {
+      if (location.origin && location.origin !== "null" && location.protocol !== "file:")
+        return "";
+      return "http://127.0.0.1:8765";
+    }
+
+    function statusClass(s) {
+      return "pill status-" + (s || "unknown").replace(/\s+/g, "_");
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function renderTruthBlock(e) {
+      let html = '<div class="truth">';
+      html += '<div class="truth-h">Sheet (CSV)</div>';
+      const bits = [];
+      if (e.csv_script_status) bits.push("Script Status: " + escapeHtml(e.csv_script_status));
+      if (e.csv_video_status) bits.push("Video Status: " + escapeHtml(e.csv_video_status));
+      if (e.csv_status) bits.push("Status: " + escapeHtml(e.csv_status));
+      if (!bits.length) bits.push('<span class="muted">(no Script Status / Video Status / Status on this row)</span>');
+      html += '<div class="truth-body">' + bits.join(" · ") + "</div>";
+      const gates = e.csv_gates || {};
+      const gkeys = Object.keys(gates);
+      if (gkeys.length) {
+        html += '<div class="truth-h" style="margin-top:0.35rem">Approval gates (CSV)</div><div class="truth-body">';
+        for (const k of gkeys) {
+          html += '<div class="task-line">' + escapeHtml(k) + ": " + escapeHtml(gates[k]) + "</div>";
+        }
+        html += "</div>";
+      }
+      html += '<div class="truth-h" style="margin-top:0.35rem">Fleet (tasks.json)</div>';
+      const ft = e.fleet_tasks || [];
+      if (!ft.length) {
+        html += '<div class="truth-body muted">No task rows for this episode.</div>';
+      } else {
+        html += '<div class="truth-body">';
+        for (const t of ft) {
+          html +=
+            '<div class="task-line">' +
+            escapeHtml(t.pipeline_stage || "—") +
+            " · " +
+            escapeHtml(t.status || "—") +
+            (t.assigned_agent ? " · " + escapeHtml(t.assigned_agent) : "") +
+            (t.task_type ? " · " + escapeHtml(t.task_type) : "") +
+            "</div>";
+        }
+        html += "</div>";
+        html +=
+          '<div class="muted" style="margin-top:0.25rem;font-size:0.62rem">Summary stage/status uses: <strong>' +
+          escapeHtml(e.fleet_summary_source || "") +
+          "</strong></div>";
+      }
+      html += "</div>";
+      return html;
+    }
+
+    function renderPenCard(e) {
+      const wrap = document.createElement("div");
+      wrap.className = "card";
+      const active = e.is_active_topic
+        ? '<span class="pill active-topic">Active topic</span>'
+        : '<span class="pill">Up next</span>';
+      const datePill = e.planned_publish_date
+        ? '<span class="pill">pub date: ' + escapeHtml(e.planned_publish_date) + "</span>"
+        : "";
+      const csvPill = e.csv_status
+        ? '<span class="pill">CSV status: ' + escapeHtml(e.csv_status) + "</span>"
+        : "";
+      const scriptGate = e.script_approved
+        ? '<span class="pill" style="border-color:#2a5a5a;color:var(--muted)">Script_Approved_At set</span>'
+        : "";
+      wrap.innerHTML =
+        '<div class="ep">' + escapeHtml(e.episode_id || "?") + "</div>" +
+        (e.topic_short ? '<div class="topic">' + escapeHtml(e.topic_short) + "</div>" : "") +
+        '<div class="row">' + active + datePill + csvPill + scriptGate + "</div>" +
+        '<div class="row">' +
+        '<span class="pill stage">' + escapeHtml(e.pipeline_stage || "—") + "</span>" +
+        '<span class="' + statusClass(e.status) + '">' + escapeHtml(e.status || "—") + "</span>" +
+        "</div>" +
+        renderTruthBlock(e);
+      return wrap;
+    }
+
+    function renderGenericCard(e) {
+      const card = document.createElement("div");
+      card.className = "card";
+      const datePill = e.planned_publish_date
+        ? '<span class="pill">pub date: ' + escapeHtml(e.planned_publish_date) + "</span>"
+        : "";
+      const csvSt = e.csv_status ? '<span class="pill">csv status: ' + escapeHtml(e.csv_status) + "</span>" : "";
+      card.innerHTML =
+        '<div class="ep">' + escapeHtml(e.episode_id || "?") + "</div>" +
+        (e.topic_short ? '<div class="topic">' + escapeHtml(e.topic_short) + "</div>" : "") +
+        '<div class="row">' +
+        '<span class="pill stage">' + escapeHtml(e.pipeline_stage || "—") + "</span>" +
+        '<span class="' + statusClass(e.status) + '">' + escapeHtml(e.status || "—") + "</span>" +
+        datePill + csvSt +
+        (e.approval_id ? '<span class="pill">' + escapeHtml(e.approval_id) + "</span>" : "") +
+        "</div>" +
+        renderTruthBlock(e);
+      return card;
+    }
+
+    function render(data) {
+      const grid = document.getElementById("desks");
+      grid.innerHTML = "";
+      const helpEl = document.getElementById("help");
+      const statsEl = document.getElementById("stats-summary");
+      const diagEl = document.getElementById("diag");
+      const recentSec = document.getElementById("recent-section");
+      const recentCards = document.getElementById("recent-cards");
+
+      if (data.stats) {
+        statsEl.hidden = false;
+        const s = data.stats;
+        const total = s.episodes_in_sheet || 0;
+        const active = s.active_in_queue || 0;
+        const done = s.terminal_or_done || 0;
+        statsEl.innerHTML =
+          "<strong>Dashboard</strong> · " + active + " in the active queue (not finished/skipped/published) " +
+          "out of " + total + " episodes on the sheet · <strong>" + done + "</strong> row(s) treated as terminal for the queue.";
+      } else {
+        statsEl.hidden = true;
+      }
+
+      if (data.diagnostics && data.diagnostics.hint) {
+        diagEl.hidden = false;
+        diagEl.textContent = data.diagnostics.hint;
+      } else {
+        diagEl.hidden = true;
+      }
+
+      const rc = data.recent_completed || [];
+      if (rc.length) {
+        recentSec.hidden = false;
+        recentCards.innerHTML = "";
+        for (const e of rc) recentCards.appendChild(renderGenericCard(e));
+      } else {
+        recentSec.hidden = true;
+      }
+
+      if (data.active_topic_help) {
+        helpEl.textContent = data.active_topic_help;
+        helpEl.hidden = false;
+      } else helpEl.hidden = true;
+
+      const tj = data.tasks_json || {};
+      const tjPart =
+        tj.updated_at != null && String(tj.updated_at).length
+          ? " · tasks.json: " + tj.updated_at + " (" + (tj.task_rows != null ? tj.task_rows : "?") + " rows)"
+          : "";
+      document.getElementById("subtitle").textContent =
+        "Focus date: " + (data.fleet_calendar_focus_date || "—") +
+        " · board built: " + (data.updated_at || "—") +
+        tjPart +
+        (data.policy && data.policy.serial_pipeline ? " · SERIAL" : " · PARALLEL") +
+        " · queue head: " + (data.queue_cursor_episode_id || "—");
+
+      const penLane = data.pen_lane || [];
+      const episodes = data.episodes || [];
+
+      for (const desk of DESKS) {
+        const section = document.createElement("section");
+        section.className = "desk";
+        let count = 0;
+        let bodyContent = null;
+
+        if (desk.penOnly) {
+          count = penLane.length;
+          section.innerHTML =
+            '<div class="desk-h" style="border-left:3px solid ' + desk.color + '">' +
+            '<span class="dot" style="background:' + desk.color + '"></span>' + desk.label +
+            '<span class="badge">' + count + "</span></div>" +
+            '<div class="desk-body" id="body-' + desk.id + '"></div>';
+          grid.appendChild(section);
+          const body = section.querySelector("#body-" + desk.id);
+          if (!penLane.length) {
+            body.innerHTML =
+              '<div class="empty">No topics in the active queue window (up to 3). ' +
+              "Rows with Status finished / complete / skipped / published are hidden here but still count in the dashboard above.</div>";
+          } else {
+            for (const e of penLane) body.appendChild(renderPenCard(e));
+          }
+          continue;
+        }
+
+        const eps = episodes.filter((e) => deskForDeskId(e, desk.id));
+        count = eps.length;
+        section.innerHTML =
+          '<div class="desk-h" style="border-left:3px solid ' + desk.color + '">' +
+          '<span class="dot" style="background:' + desk.color + '"></span>' + desk.label +
+          '<span class="badge">' + count + "</span></div>" +
+          '<div class="desk-body" id="body-' + desk.id + '"></div>';
+        grid.appendChild(section);
+        const body = section.querySelector("#body-" + desk.id);
+        if (!eps.length) {
+          body.innerHTML = '<div class="empty">No episodes at this desk.</div>';
+          continue;
+        }
+        for (const e of eps) body.appendChild(renderGenericCard(e));
+      }
+    }
+
+    function deskForDeskId(ep, deskId) {
+      const st = ep.status || "";
+      const ag = (ep.assigned_agent || "").toLowerCase();
+      const ps = ep.pipeline_stage || "";
+      if (deskId === "orca") {
+        return st === "needs_approval" || st === "blocked";
+      }
+      if (deskId === "pen") return false;
+      if (deskId === "roll") {
+        if (st === "pipeline_idle" && ["video_plan", "roll", "finished"].includes(ps)) return true;
+        return ag.includes("video-production") || ["video_plan", "roll", "finished"].includes(ps);
+      }
+      if (deskId === "frame") {
+        if (st === "pipeline_idle" && ps === "thumb_ab") return true;
+        return ag.includes("thumbnail") || ps === "thumb_ab";
+      }
+      if (deskId === "pub") return ag.includes("publish");
+      return false;
+    }
+
+    function tickClock() {
+      const d = new Date();
+      document.getElementById("clock").textContent = d.toLocaleString(undefined, {
+        weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
+      });
+    }
+    tickClock();
+    setInterval(tickClock, 30_000);
+
+    async function loadData() {
+      const errEl = document.getElementById("error");
+      const modeEl = document.getElementById("loadmode");
+      errEl.hidden = true;
+      let data = null;
+      let source = "";
+
+      const tryFetch = async (url) => {
+        const r = await fetch(url, { cache: "no-store" });
+        if (r.ok) return await r.json();
+        return null;
+      };
+
+      const prefix = apiOrigin();
+      if (location.protocol !== "file:") {
+        data = await tryFetch(prefix + "/mission-control-data.json");
+        if (data) source = "server JSON";
+      }
+      if (!data) {
+        const embedded = document.getElementById("embedded-fleet-data");
+        if (embedded && embedded.textContent.trim()) {
+          try {
+            data = JSON.parse(embedded.textContent);
+            source = "embedded";
+          } catch (e) {
+            data = null;
+          }
+        }
+      }
+      if (!data) {
+        data = await tryFetch("mission-control-data.json");
+        if (data) source = "relative json";
+      }
+      if (!data && location.protocol === "file:") {
+        data = await tryFetch(prefix + "/mission-control-data.json");
+        if (data) source = "localhost JSON (server running)";
+      }
+
+      if (!data) {
+        errEl.hidden = false;
+        errEl.innerHTML =
+          "<strong>No data.</strong> Run <code>python3 build_mission_control.py</code>, or start <code>python3 serve_mission_control.py</code> and open <code>http://127.0.0.1:8765/</code>.";
+        return;
+      }
+
+      modeEl.hidden = false;
+      modeEl.textContent =
+        "Source: " + source + " · script queue cards: " + (data.pen_lane ? data.pen_lane.length : 0) +
+        (data.api_hint ? " · " + data.api_hint : "");
+
+      const st = data.stats || {};
+      const sheet = st.episodes_in_sheet || 0;
+      const activeQ = st.active_in_queue || 0;
+      const noCards = (!data.pen_lane || !data.pen_lane.length) && (!data.episodes || !data.episodes.length);
+      if (noCards && sheet > 0 && activeQ === 0) {
+        errEl.hidden = false;
+        errEl.style.borderColor = "#2a4a6a";
+        errEl.style.background = "rgba(63, 184, 217, 0.08)";
+        errEl.style.color = "var(--accent)";
+        errEl.innerHTML =
+          "<strong>Queue column is empty.</strong> Every episode row is treated as finished/skipped/published for this view. " +
+          "Counts and “recently finished” below still reflect the sheet. To bring topics back, set Status to something active " +
+          "(e.g. in_progress or Approved) or add new rows, then run sync + build.";
+      } else if (noCards && sheet === 0) {
+        errEl.hidden = false;
+        errEl.style.borderColor = "#2a4a6a";
+        errEl.style.background = "rgba(63, 184, 217, 0.08)";
+        errEl.style.color = "var(--accent)";
+        errEl.innerHTML = "<strong>Board is empty.</strong> Run sync + build, or add rows with Episode_ID to the CSV.";
+      }
+
+      render(data);
+    }
+
+    loadData();
+  </script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+{
+  "version": 10,
+  "updated_at": "2026-04-21T19:20:26-07:00",
+  "fleet_calendar_focus_date": null,
+  "primary_episode_id_today": "EP03",
+  "policy": {
+    "serial_pipeline": true
+  },
+  "queue": {
+    "cursor_episode_id": "EP03",
+    "next_planned_publish_date": "2026-04-19",
+    "slot_spacing_days": 1
+  },
+  "notes": "EP03: Thumbnail_Choice pre-locked (Option C in CSV + Discord 2026-04-21). thumb_ab closed without A/B rerun; thumbnail_raster queued.",
+  "tasks": [
+    {
+      "id": "EP03-thumb-ab-20260421",
+      "episode_id": "EP03",
+      "reel_slug": "what-is-grok",
+      "pipeline_stage": "thumb_ab",
+      "status": "succeeded",
+      "assigned_agent": "thumbnail-generator",
+      "task_type": "frame_thumbnails",
+      "attempt": 1,
+      "completed_at": "2026-04-22T12:00:00-07:00",
+      "context": {
+        "resolution": "THUMB_CHOICE_PRELOCKED",
+        "evidence": "CSV Thumbnail_Choice already set; Mala chose C in Discord before queue reconcile.",
+        "script_path": "../SocialMedia/Scripts/EP03_What_is_Grok.txt",
+        "topic_question": "What is Grok?"
+      }
+    },
+    {
+      "id": "EP03-thumb-raster-20260422",
+      "episode_id": "EP03",
+      "reel_slug": "what-is-grok",
+      "pipeline_stage": "thumb_raster",
+      "status": "succeeded",
+      "assigned_agent": "thumbnail-generator",
+      "task_type": "thumbnail_raster",
+      "attempt": 1,
+      "context": {
+        "skip_thumb_ab": true,
+        "thumbnail_concept": "Option C: ELON'S AI? cosmic hook \u2014 space background with X-like logo and glowing AI core (no people)",
+        "script_path": "../SocialMedia/Scripts/EP03_What_is_Grok.txt",
+        "concepts_md_path": "../shared/reels/what-is-grok/thumbnail/concepts.md",
+        "raster_output_path": "../SocialMedia/Thumbnails/EP03_what-is-grok.png",
+        "image_model": "gpt-image-1-mini",
+        "size": "1024x1536",
+        "quality": "medium",
+        "spec_path": "../thumbnail-generator/THUMBNAIL_RASTER_SPEC.md",
+        "discord_handoff_posted_at": "2026-04-21T18:41:47-07:00",
+        "handoff_via": "openclaw_message_cli",
+        "handoff_channel_id": "1494767090731712716",
+        "raster_generated_at": "2026-04-21T19:20:26-07:00",
+        "raster_absolute_path": "/Users/Mala/.openclaw/workspace/SocialMedia/Thumbnails/EP03_what-is-grok.png",
+        "raster_cli_via": "openclaw_infer_image_generate"
+      },
+      "completed_at": "2026-04-21T19:20:26-07:00"
+    }
+  ]
+}

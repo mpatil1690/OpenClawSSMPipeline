@@ -1,0 +1,6 @@
+{
+  "agentId": "video-production-agent",
+  "role": "Video Production Agent",
+  "description": "Generates videos using Heygen integration.",
+  "activated": true
+}

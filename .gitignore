@@ -1,0 +1,18 @@
+# macOS / editor
+.DS_Store
+*.swp
+*~
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Logs (regenerated)
+*.log
+
+# Local env / secrets — never commit real keys (use gateway ~/.openclaw/openclaw.json or host env)
+.env
+.env.*
+!.env.example

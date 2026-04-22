@@ -1,0 +1,33 @@
+Hi, I’m Mala. You’ve probably heard people mention “Grok” and wondered… what is that, and how is it different from ChatGPT or other AI tools you already know?
+
+Here’s the simple version.
+
+At a high level, Grok is AI Assistant that sits in the same family as ChatGPT. It’s a large language model you can talk to in plain English. You ask questions, it responds, helps you think through problems, drafts things, and explains concepts.
+
+When I say "AI assistant," I’m talking about that role, not a specific brand. ChatGPT is an AI assistant. Grok is an AI assistant. So are tools like Claude and Gemini.
+
+Grok’s pitch isn’t that it’s a completely different species of AI. It’s that it has a different **attitude** and a different **information source**.
+
+First, the attitude.
+
+Grok is designed to be a little more unfiltered and conversational. Instead of sounding like a cautious corporate bot, it tries to sound more like a smart, slightly irreverent friend who will actually tell you what it thinks. In practice, that means answers that are more direct, more opinionated, and sometimes a bit cheeky.
+
+Second, the information.
+
+Where a lot of AI tools feel like they’re answering from a frozen snapshot of the past, Grok is built to stay connected to what’s happening right now. It leans heavily on live data from the web, especially from Twitter. That means if you ask about something that just happened — a news event, a new product launch, something everyone is talking about today — Grok’s whole point is to give you an answer that reflects **right now**, not last year.
+
+So what does this mean for you in real life?
+
+Think of Grok as another AI coworker in the room, with two superpowers:
+- It speaks more like a human you know.  
+- It tries hard to be plugged into the current moment.
+
+That doesn’t make it always right. It can still be wrong, biased, or confidently mistaken — just like any other AI model. You still need your own judgment.
+
+So instead of asking “Is Grok better than ChatGPT?” a more useful question is: “For my specific use case — research, content, coding, strategy — which AI’s strengths match what I need, and where does Grok’s live, slightly edgier style actually help?”
+
+Grok is built by xAI, Elon Musk’s AI company. Their whole mission is to build AI systems that stay tightly connected to the real world, are willing to say what they see, and make use of the live firehose of information coming from X.
+
+Different companies bring different philosophies to their AI — and you can feel that when you compare Grok to tools like ChatGPT, Claude, or Gemini. Knowing those differences helps you pick the right partner for the job, instead of just defaulting to whatever name you heard first.
+
+If you have any other questions about Grok or how it compares to the other LLMs you’re using, let me know.

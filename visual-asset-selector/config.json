@@ -1,0 +1,6 @@
+{
+  "agentId": "visual-asset-selector",
+  "role": "Visual Asset Selection Agent",
+  "description": "Selects visual assets for video content pipelines.",
+  "activated": true
+}

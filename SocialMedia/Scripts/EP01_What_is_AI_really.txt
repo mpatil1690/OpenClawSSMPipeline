@@ -1,0 +1,18 @@
+Hi, I’m Mala. I don’t usually get in front of the camera, but I’m starting this series because of something I keep hearing again and again. People tell me, “I finally understood that only after you explained it.” So I am getting in front of the camera to explain AI concepts so that anyone can understand… why does something so useful sound so complicated?
+
+So here we are. I’m going to explain AI in a way that actually makes sense in real life. No jargons. No overcomplication. Just simple, practical understanding.
+
+Let’s start with the big one.
+
+What is AI?
+
+AI sounds mysterious, but it’s not magic. AI is not a robot. AI is not ChatGPT or Claude.. It’s not something that “knows” things like you do. It’s a super fast pattern guesser. Think about a kid in a grocery store who has seen apples and oranges many times. After a while, they start pointing at a new round red fruit and confidently say “apple” just because it looks like the ones they’ve seen before. That’s pattern learning. So when you ask AI a question, it’s not “thinking.” It’s predicting the best possible answer based on patterns it has seen before.
+
+That’s why sometimes it sounds brilliant… and sometimes it’s completely wrong.
+
+Because at the end of the day, it’s guessing. Very fast. Very advanced. But still guessing.  
+So when people say AI is reading your mind, no. It’s just very, very good at guessing what comes next.
+
+It’s pattern recognition at scale.
+
+My 90 seconds are up. If you have more questions, message me and I’ll break it down for you.
